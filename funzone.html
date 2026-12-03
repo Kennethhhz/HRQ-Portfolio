@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRQ Fun Zone</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #07111f;
+            color: white;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #0d1b2a;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #38bdf8;
+        }
+
+        nav h2 {
+            color: #38bdf8;
+            letter-spacing: 3px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        .container h1 {
+            font-size: 36px;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #b8c7d9;
+            margin-bottom: 35px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background: #10243a;
+            padding: 25px 18px;
+            border: 1px solid #245174;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px);
+            border-color: #38bdf8;
+        }
+
+        .emoji {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .game-card h3 {
+            color: #38bdf8;
+            margin-bottom: 12px;
+        }
+
+        .game-card p {
+            color: #cbd5e1;
+            font-size: 14px;
+            min-height: 40px;
+            margin-bottom: 18px;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #38bdf8;
+            color: #07111f;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #10243a;
+            border: 1px solid #38bdf8;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            min-height: 120px;
+            line-height: 1.8;
+        }
+
+        .result-box h2 {
+            color: #38bdf8;
+            margin-bottom: 12px;
+        }
+
+        .result-box p {
+            color: #e2e8f0;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 30px;
+            text-decoration: none;
+            color: white;
+            background: #334155;
+            padding: 12px 25px;
+            border-radius: 8px;
+        }
+
+        .back-button:hover {
+            background: #475569;
+        }
+
+        .quiz-option {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 10px auto;
+        }
+
+        .score {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        /* SPIN WHEEL */
+
+        .wheel-container {
+            position: relative;
+            width: 280px;
+            margin: 30px auto;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            font-size: 35px;
+            color: white;
+        }
+
+        .wheel {
+            width: 260px;
+            height: 260px;
+            margin: auto;
+            border-radius: 50%;
+            border: 6px solid white;
+            background: conic-gradient(
+                #ef4444 0deg 45deg,
+                #f59e0b 45deg 90deg,
+                #22c55e 90deg 135deg,
+                #0ea5e9 135deg 180deg,
+                #8b5cf6 180deg 225deg,
+                #ec4899 225deg 270deg,
+                #14b8a6 270deg 315deg,
+                #eab308 315deg 360deg
+            );
+            position: relative;
+            transition: transform 5s cubic-bezier(0.15, 0.85, 0.1, 1);
+            box-shadow: 0 0 25px #38bdf8;
+        }
+
+        .wheel-label {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 90px;
+            margin-left: -45px;
+            margin-top: -10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 3px black;
+            transform-origin: center;
+        }
+
+        .wheel-label:nth-child(1) { transform: rotate(22.5deg) translateY(-82px); }
+        .wheel-label:nth-child(2) { transform: rotate(67.5deg) translateY(-82px); }
+        .wheel-label:nth-child(3) { transform: rotate(112.5deg) translateY(-82px); }
+        .wheel-label:nth-child(4) { transform: rotate(157.5deg) translateY(-82px); }
+        .wheel-label:nth-child(5) { transform: rotate(202.5deg) translateY(-82px); }
+        .wheel-label:nth-child(6) { transform: rotate(247.5deg) translateY(-82px); }
+        .wheel-label:nth-child(7) { transform: rotate(292.5deg) translateY(-82px); }
+        .wheel-label:nth-child(8) { transform: rotate(337.5deg) translateY(-82px); }
+
+        @media (max-width: 500px) {
+            .container h1 {
+                font-size: 28px;
+            }
+
+            .wheel {
+                width: 240px;
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>HRQ SQUAD</h2>
+</nav>
+
+<main class="container">
+
+    <h1>HRQ FUN ZONE</h1>
+    <p class="subtitle">
+        Play games, complete challenges and show your skills!
+    </p>
+
+    <section class="game-grid">
+
+        <div class="game-card">
+            <div class="emoji">🧠</div>
+            <h3>MLBB QUIZ</h3>
+            <p>Test your Mobile Legends knowledge.</p>
+            <button onclick="startQuiz()">START QUIZ</button>
+        </div>
+
+        <div class="game-card">
+            <div class="emoji">🎡</div>
+            <h3>SPIN THE WHEEL</h3>
+            <p>Spin the wheel and receive a random challenge.</p>
+            <button onclick="spinWheel()">SPIN NOW</button>
+        </div>
+
+        <div class="game-card">
+            <div class="emoji">🎯</div>
+            <h3>RANDOM CHALLENGE</h3>
+            <p>Get a surprise challenge for your squad.</p>
+            <button onclick="randomChallenge()">GET CHALLENGE</button>
+        </div>
+
+        <div class="game-card">
+            <div class="emoji">🏆</div>
+            <h3>HRQ LEADERBOARD</h3>
+            <p>Check the quiz scores collected in this session.</p>
+            <button onclick="showLeaderboard()">VIEW LEADERBOARD</button>
+        </div>
+
+    </section>
+
+    <section class="result-box" id="fun-result" aria-live="polite">
+        <h2>WELCOME TO HRQ FUN ZONE!</h2>
+        <p>Choose a game and have fun!</p>
+    </section>
+
+    <a href="index.html" class="back-button">← BACK TO HOME</a>
+
+</main>
+
+<script>
+    // GAME DATA
+
+    const challenges = [
+        "Win one Classic match!",
+        "Get at least 10 kills in a match!",
+        "Play using a hero you rarely use!",
+        "Get MVP in your next match!",
+        "Play one match without blaming teammates!",
+        "Win a match using your favourite hero!",
+        "Try playing a different role!",
+        "Get a Savage or Maniac!"
+    ];
+
+    const questions = [
+        {
+            question: "Which role is usually responsible for protecting teammates?",
+            options: ["Tank", "Marksman", "Assassin", "Mage"],
+            answer: "Tank"
+        },
+        {
+            question: "Which lane is commonly associated with Marksman heroes?",
+            options: ["EXP Lane", "Gold Lane", "Mid Lane", "Jungle"],
+            answer: "Gold Lane"
+        },
+        {
+            question: "What does MVP mean?",
+            options: [
+                "Most Valuable Player",
+                "Maximum Victory Points",
+                "Mobile Victory Player",
+                "Most Valuable Position"
+            ],
+            answer: "Most Valuable Player"
+        }
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let leaderboard = [];
+    let currentRotation = 0;
+    let spinning = false;
+
+    const result = document.getElementById("fun-result");
+
+    // SPIN THE WHEEL
+
+    function spinWheel() {
+
+        if (spinning) return;
+
+        spinning = true;
+
+        const button = document.querySelector(
+            '.game-card:nth-child(2) button'
+        );
+
+        button.disabled = true;
+
+        const selectedIndex = Math.floor(
+            Math.random() * challenges.length
+        );
+
+        const wheel = document.getElementById("wheel");
+
+        // 8 bahagian, setiap satu 45 darjah
+        const segmentAngle = 360 / challenges.length;
+
+        // Sasarkan bahagian terpilih ke penunjuk di atas
+        const targetAngle =
+            360 - (selectedIndex * segmentAngle + segmentAngle / 2);
+
+        const currentAngle = currentRotation % 360;
+
+        const extraRotation = 360 * 6 +
+            ((targetAngle - currentAngle + 360) % 360);
+
+        currentRotation += extraRotation;
+
+        wheel.style.transform =
+            `rotate(${currentRotation}deg)`;
+
+        result.querySelector("#spin-message").textContent =
+            "The wheel is spinning...";
+
+        setTimeout(() => {
+
+            result.querySelector("#spin-message").textContent =
+                "🎉 YOUR CHALLENGE: " + challenges[selectedIndex];
+
+            button.disabled = false;
+            spinning = false;
+
+        }, 5100);
+    }
+
+    // OPEN SPIN WHEEL
+
+    function openWheel() {
+        result.innerHTML = `
+            <h2>🎡 SPIN THE WHEEL</h2>
+
+            <div class="wheel-container">
+                <div class="wheel-pointer">▼</div>
+
+                <div class="wheel" id="wheel">
+                    <span class="wheel-label">Challenge 1</span>
+                    <span class="wheel-label">Challenge 2</span>
+                    <span class="wheel-label">Challenge 3</span>
+                    <span class="wheel-label">Challenge 4</span>
+                    <span class="wheel-label">Challenge 5</span>
+                    <span class="wheel-label">Challenge 6</span>
+                    <span class="wheel-label">Challenge 7</span>
+                    <span class="wheel-label">Challenge 8</span>
+                </div>
+            </div>
+
+            <p id="spin-message">Press SPIN NOW to start!</p>
+            <button id="spin-button" onclick="spinWheel()">SPIN NOW</button>
+        `;
+    }
+
+    // RANDOM CHALLENGE
+
+    function randomChallenge() {
+
+        const challenge = challenges[
+            Math.floor(Math.random() * challenges.length)
+        ];
+
+        result.innerHTML = `
+            <h2>🎯 RANDOM CHALLENGE</h2>
+            <p>${challenge}</p>
+        `;
+    }
+
+    // START QUIZ
+
+    function startQuiz() {
+        quizIndex = 0;
+        quizScore = 0;
+        displayQuestion();
+    }
+
+    function displayQuestion() {
+
+        if (quizIndex >= questions.length) {
+            finishQuiz();
+            return;
+        }
+
+        const q = questions[quizIndex];
+
+        let html = `
+            <h2>🧠 MLBB QUIZ</h2>
+            <p>Question ${quizIndex + 1} of ${questions.length}</p>
+            <p><strong>${q.question}</strong></p>
+        `;
+
+        q.options.forEach(option => {
+            html += `
+                <button class="quiz-option"
+                    onclick="checkAnswer('${option}')">
+                    ${option}
+                </button>
+            `;
+        });
+
+        result.innerHTML = html;
+    }
+
+    function checkAnswer(selected) {
+
+        if (selected === questions[quizIndex].answer) {
+            quizScore++;
+        }
+
+        quizIndex++;
+        displayQuestion();
+    }
+
+    function finishQuiz() {
+
+        const playerName = prompt("Enter your HRQ player name:");
+
+        if (playerName && playerName.trim() !== "") {
+            leaderboard.push({
+                name: playerName.trim(),
+                score: quizScore
+            });
+        }
+
+        result.innerHTML = `
+            <h2>🏆 QUIZ COMPLETED!</h2>
+            <p>Your score:</p>
+            <h2 class="score">${quizScore} / ${questions.length}</h2>
+            <button onclick="startQuiz()">PLAY AGAIN</button>
+            <button onclick="showLeaderboard()">LEADERBOARD</button>
+        `;
+    }
+
+    // LEADERBOARD
+
+    function showLeaderboard() {
+
+        if (leaderboard.length === 0) {
+            result.innerHTML = `
+                <h2>🏆 HRQ LEADERBOARD</h2>
+                <p>No scores yet. Complete the quiz first!</p>
+            `;
+            return;
+        }
+
+        const sorted = [...leaderboard].sort(
+            (a, b) => b.score - a.score
+        );
+
+        let html = `<h2>🏆 HRQ LEADERBOARD</h2>`;
+
+        sorted.forEach((player, index) => {
+            html += `
+                <p>
+                    ${index + 1}. ${escapeHTML(player.name)}
+                    — ${player.score}/${questions.length} points
+                </p>
+            `;
+        });
+
+        result.innerHTML = html;
+    }
+
+    function escapeHTML(value) {
+        return value.replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    // PAPAR RODA APABILA HALAMAN DIBUKA
+
+    openWheel();
+
+</script>
+
+</body>
+</html>
